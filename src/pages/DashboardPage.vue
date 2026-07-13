@@ -27,12 +27,12 @@ const handleSessionSelection = (session: Session) => {
 <template>
   <DefaultLayout>
     <div class="max-w-7xl mx-auto p-6 md:p-8 space-y-8">
-      <!-- Title Heading Header Section -->
+      <!-- Title Heading Header Section (Solid, High-Contrast Typography) -->
       <div>
-        <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
-          Welcome to Zen Space
+        <h1 class="text-3xl font-black tracking-tight text-slate-50">
+          Welcome to <span class="text-emerald-400">Zen Space</span>
         </h1>
-        <p class="mt-2 text-slate-400 text-sm max-w-lg">
+        <p class="mt-2 text-slate-200 text-sm max-w-lg font-medium leading-relaxed">
           Take deep breaths. Re-anchor yourself with interactive breath controls and premium soothing soundscapes.
         </p>
       </div>

@@ -114,15 +114,15 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- Track Progression slider -->
+    <!-- Track Progression slider (Made thicker, glow enabled, high-contrast timestamps) -->
     <div class="mb-6">
-      <div class="relative h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+      <div class="relative h-2.5 w-full bg-slate-800/80 rounded-full border border-slate-700/50 overflow-hidden">
         <div
-          class="absolute left-0 top-0 h-full bg-linear-to-r from-emerald-400 to-cyan-400 transition-all duration-300"
+          class="absolute left-0 top-0 h-full bg-linear-to-r from-emerald-400 to-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.5)] transition-all duration-300"
           :style="{ width: `${progress}%` }"
         />
       </div>
-      <div class="flex items-center justify-between mt-2 text-[10px] font-mono text-slate-500">
+      <div class="flex items-center justify-between mt-2 text-[10px] font-bold font-mono text-slate-300">
         <span>{{ currentTimeFormatted }}</span>
         <span>{{ totalDurationFormatted }}</span>
       </div>
@@ -130,33 +130,34 @@ onUnmounted(() => {
 
     <!-- Controllers -->
     <div class="flex items-center justify-between gap-4 mb-6">
-      <div class="flex items-center gap-1.5">
-        <Volume2 class="h-4 w-4 text-slate-500" />
+      <!-- High-Contrast Volume Slider (Thicker track, bright cyan thumb, slate-600 borders) -->
+      <div class="flex items-center gap-2">
+        <Volume2 class="h-4.5 w-4.5 text-cyan-400 shrink-0" />
         <input
           v-model="volume"
           type="range"
           min="0"
           max="100"
-          class="w-20 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+          class="w-24 h-2 bg-slate-700/80 border border-slate-600/40 rounded-lg appearance-none cursor-pointer accent-cyan-400 focus:outline-hidden focus:ring-1 focus:ring-cyan-400/50"
         />
       </div>
 
       <div class="flex items-center gap-3">
         <BaseButton variant="ghost" size="sm" class="p-2.5!" @click="handlePrev">
-          <SkipBack class="h-4 w-4 fill-current text-slate-400" />
+          <SkipBack class="h-4 w-4 fill-current text-slate-300 hover:text-white" />
         </BaseButton>
 
         <BaseButton
           variant="accent"
           size="md"
-          class="p-4! bg-cyan-400/10 border-cyan-500/20 hover:bg-cyan-400/20"
+          class="p-4! bg-cyan-400/15 border-cyan-500/30 hover:bg-cyan-400/30"
           @click="togglePlay"
         >
           <component :is="isPlaying ? Pause : Play" class="h-5 w-5 fill-current text-cyan-400" />
         </BaseButton>
 
         <BaseButton variant="ghost" size="sm" class="p-2.5!" @click="handleNext">
-          <SkipForward class="h-4 w-4 fill-current text-slate-400" />
+          <SkipForward class="h-4 w-4 fill-current text-slate-300 hover:text-white" />
         </BaseButton>
       </div>
     </div>

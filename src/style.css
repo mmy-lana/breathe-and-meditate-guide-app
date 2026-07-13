@@ -14,4 +14,10 @@ body,
   margin: 0;
   overflow: hidden;
   background-color: #020617; /* bg-slate-950 */
+  color: #f8fafc; /* text-slate-50 - Ensures absolute high-contrast light text by default */
+}
+
+/* Force reset browser and Vite template color overrides on typography elements */
+h1, h2, h3, h4, h5, h6, p, span, a, button, label {
+  color: inherit;
 }
