@@ -2,6 +2,7 @@
 import { ref, computed, onUnmounted, watch } from 'vue'
 import BaseButton from '@/components/atoms/BaseButton.vue'
 import { Play, Pause, RotateCcw, Wind } from 'lucide-vue-next'
+import { useRoute } from 'vue-router'
 
 interface BreathingTechnique {
   name: string
@@ -12,7 +13,7 @@ interface BreathingTechnique {
 const techniques: BreathingTechnique[] = [
   {
     name: 'Box Breathing',
-    description: 'Relieve stress, calm the nervous system, and sharpen focus.',
+    description: 'A calming four-box cycle often used for stress relief and focus.',
     steps: [
       { state: 'Inhale', duration: 4, instructions: 'Breathe deep and fill your lungs' },
       { state: 'Hold', duration: 4, instructions: 'Pause and hold peacefully' },
@@ -22,7 +23,7 @@ const techniques: BreathingTechnique[] = [
   },
   {
     name: '4-7-8 Relax',
-    description: 'Drift away anxiety, settle neural activity, and prepare for sleep.',
+    description: 'A slow, winding-down cycle often used before sleep.',
     steps: [
       { state: 'Inhale', duration: 4, instructions: 'Breathe in quietly through your nose' },
       { state: 'Hold', duration: 7, instructions: 'Keep the air in, letting your body rest' },
@@ -31,7 +32,7 @@ const techniques: BreathingTechnique[] = [
   },
   {
     name: 'Coherent Calm',
-    description: 'Balance your nervous system and regulate heart rate variability.',
+    description: 'An even-paced cycle for steady, balanced breathing.',
     steps: [
       { state: 'Inhale', duration: 5, instructions: 'Gently breathe in, inflating your abdomen' },
       { state: 'Exhale', duration: 5, instructions: 'Gently breathe out, releasing all tension' }
@@ -44,6 +45,15 @@ const currentStepIdx = ref(0)
 const isActive = ref(false)
 const remainingSeconds = ref(4)
 const totalElapsed = ref(0)
+const cycles = ref(0)
+const isComplete = ref(false)
+// BUG-003: a session card can hand this page a target duration (seconds)
+// via the route; without one the circle runs in unbounded freestyle mode.
+const route = useRoute()
+const sessionTotalSeconds = ref<number | null>(
+  Number(route.query.duration) > 0 ? Number(route.query.duration) : null
+)
+const sessionTitle = typeof route.query.title === 'string' ? route.query.title : ''
 let timerInterval: ReturnType<typeof setInterval> | null = null
 
 const activeTechnique = computed(() => techniques[activeTechniqueIdx.value])
@@ -78,15 +88,32 @@ const toggleTimer = () => {
 
 const startTimer = () => {
   isActive.value = true
+  isComplete.value = false
+  // REL-001: wall-clock scheduling — elapsed time and step boundaries derive
+  // from Date.now(), so background throttling cannot drift the session.
+  const startedAt = Date.now() - totalElapsed.value * 1000
+  let stepEndsAt = Date.now() + remainingSeconds.value * 1000
   timerInterval = setInterval(() => {
-    if (remainingSeconds.value > 1) {
-      remainingSeconds.value--
-    } else {
-      currentStepIdx.value = (currentStepIdx.value + 1) % activeTechnique.value.steps.length
-      remainingSeconds.value = activeTechnique.value.steps[currentStepIdx.value].duration
+    const now = Date.now()
+    while (now >= stepEndsAt) {
+      const nextIdx = (currentStepIdx.value + 1) % activeTechnique.value.steps.length
+      if (nextIdx === 0) cycles.value++
+      currentStepIdx.value = nextIdx
+      stepEndsAt += activeTechnique.value.steps[currentStepIdx.value].duration * 1000
     }
-    totalElapsed.value++
+    remainingSeconds.value = Math.max(1, Math.ceil((stepEndsAt - now) / 1000))
+    totalElapsed.value = Math.floor((now - startedAt) / 1000)
+    // BUG-003: a timed session ends at its advertised duration instead of
+    // cycling forever.
+    if (sessionTotalSeconds.value !== null && totalElapsed.value >= sessionTotalSeconds.value) {
+      completeSession()
+    }
   }, 1000)
+}
+
+const completeSession = () => {
+  stopTimer()
+  isComplete.value = true
 }
 
 const stopTimer = () => {
@@ -102,6 +129,8 @@ const resetTimer = () => {
   currentStepIdx.value = 0
   remainingSeconds.value = activeTechnique.value.steps[0].duration
   totalElapsed.value = 0
+  cycles.value = 0
+  isComplete.value = false
 }
 
 const formatMinutes = (seconds: number): string => {
@@ -120,9 +149,9 @@ onUnmounted(() => {
     <!-- Breathing Session Circle Control (md:col-span-8) -->
     <div class="md:col-span-7 flex flex-col items-center justify-between bg-slate-950/40 border border-slate-900 rounded-3xl p-6 backdrop-blur-md">
       <div class="text-center w-full">
-        <h3 class="text-xs font-semibold tracking-widest text-slate-500 uppercase">
+        <h2 class="text-xs font-semibold tracking-widest text-slate-400 uppercase">
           Active: {{ activeTechnique.name }}
-        </h3>
+        </h2>
         <p class="text-xl font-bold font-mono mt-1 text-slate-300">
           {{ formatMinutes(totalElapsed) }}
         </p>
@@ -130,9 +159,10 @@ onUnmounted(() => {
 
       <!-- Breathing Concentric Rings -->
       <div class="relative flex items-center justify-center my-6 h-64 w-64">
+        <!-- Static glow: kept out of the scale animation so the blur layer is
+             not re-rasterized every frame (PERF-001). -->
         <div
-          class="absolute inset-0 rounded-full bg-linear-to-br from-emerald-500/5 to-cyan-500/5 blur-3xl opacity-70 transition-transform duration-5000 ease-in-out"
-          :class="circleScale"
+          class="absolute inset-0 rounded-full bg-linear-to-br from-emerald-500/5 to-cyan-500/5 blur-3xl opacity-70"
         />
         <div class="absolute inset-0 rounded-full border border-slate-800/50" />
         <div
@@ -158,9 +188,23 @@ onUnmounted(() => {
         </p>
       </div>
 
+      <!-- Session completion summary (BUG-003) -->
+      <div
+        v-if="isComplete"
+        role="status"
+        class="text-center px-4 py-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 max-w-sm"
+      >
+        <p class="text-sm font-semibold text-emerald-300">
+          Session complete{{ sessionTitle ? ` — ${sessionTitle}` : '' }}
+        </p>
+        <p class="text-xs text-slate-300 mt-1">
+          {{ formatMinutes(totalElapsed) }} of practice · {{ cycles }} breathing cycles
+        </p>
+      </div>
+
       <!-- Interactive Session Controllers -->
       <div class="flex items-center gap-3">
-        <BaseButton variant="secondary" size="sm" class="p-3!" @click="resetTimer">
+        <BaseButton variant="secondary" size="sm" class="p-3!" aria-label="Reset timer" @click="resetTimer">
           <RotateCcw class="h-4 w-4" />
         </BaseButton>
 
@@ -179,7 +223,7 @@ onUnmounted(() => {
     <!-- Breathing Styles Selector sidebar (md:col-span-4) -->
     <div class="md:col-span-5 flex flex-col bg-slate-900/30 border border-slate-800/40 rounded-3xl p-5 justify-between">
       <div>
-        <span class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase block mb-3">
+        <span class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase block mb-3">
           Breathing Techniques
         </span>
         <div class="space-y-2">
@@ -204,8 +248,8 @@ onUnmounted(() => {
       </div>
       
       <div class="mt-4 pt-3 border-t border-slate-800/50">
-        <p class="text-[10px] text-slate-500 text-center leading-normal">
-          Adjusting breathing patterns activates your parasympathetic nervous system, inducing physiological calming.
+        <p class="text-[10px] text-slate-400 text-center leading-normal">
+          Slow, measured breathing is widely practiced as a way to pause and calm down; it is not a medical treatment.
         </p>
       </div>
     </div>

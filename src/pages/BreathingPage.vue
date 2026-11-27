@@ -11,7 +11,10 @@ import BreathCircle from '@/domains/breathing/components/BreathCircle.vue'
           Breathing <span class="text-emerald-400">Lounge</span>
         </h1>
         <p class="text-sm text-slate-200 mt-1.5 font-medium">
-          Regulate your heart rate and settle your mind.
+          A simple breathing space to slow down and settle your mind.
+        </p>
+        <p class="mt-2 text-xs text-slate-400">
+          This is a relaxation tool, not medical advice or treatment.
         </p>
       </div>
       <div class="flex-1 max-h-[550px]">

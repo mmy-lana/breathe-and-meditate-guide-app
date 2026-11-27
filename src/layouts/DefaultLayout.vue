@@ -63,7 +63,7 @@ const navigationItems = [
           </div>
           <div>
             <p class="text-xs font-semibold text-slate-200">Guest User</p>
-            <p class="text-[10px] text-slate-500">Day Streak: 5 days 🔥</p>
+            <p class="text-[10px] text-slate-400">Day Streak: — days</p>
           </div>
         </div>
       </div>

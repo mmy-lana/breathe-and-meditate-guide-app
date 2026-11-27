@@ -15,11 +15,13 @@ onMounted(() => {
 })
 
 const handleSessionSelection = (session: Session) => {
-  // Dynamically route the user to the correct workspace depending on session type
+  // BUG-003: carry the session's identity and duration to the workspace so the
+  // tool can run the advertised timed session to completion.
+  const query = { duration: String(session.duration * 60), title: session.title }
   if (session.type === 'breathing') {
-    router.push('/breathing')
+    router.push({ path: '/breathing', query })
   } else if (session.type === 'meditation') {
-    router.push('/meditation')
+    router.push({ path: '/meditation', query })
   }
 }
 </script>
@@ -53,7 +55,6 @@ const handleSessionSelection = (session: Session) => {
           <h2 class="text-lg font-bold text-slate-100 tracking-wide">
             Recommended Sessions
           </h2>
-          <a href="#" class="text-xs text-emerald-400 font-semibold hover:underline">View all</a>
         </div>
 
         <!-- Dynamic Loader State -->

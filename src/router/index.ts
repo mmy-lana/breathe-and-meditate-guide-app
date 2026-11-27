@@ -26,4 +26,17 @@ const router = createRouter({
   ]
 })
 
+// SEO-001: per-route document titles.
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Breathe & Meditate — Guided Breathing and Ambient Meditation',
+  '/breathing': 'Breathing Sessions — Breathe & Meditate',
+  '/meditation': 'Ambient Meditation — Breathe & Meditate',
+  '/analytics': 'Your Progress — Breathe & Meditate'
+}
+
+router.afterEach((to) => {
+  const title = ROUTE_TITLES[to.path]
+  if (title) document.title = title
+})
+
 export default router

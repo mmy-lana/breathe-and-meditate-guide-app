@@ -26,7 +26,7 @@ export const useSessionStore = defineStore('sessions', () => {
         {
           id: '1',
           title: 'Box Breathing focus',
-          description: 'Calm the nervous system and build deep focus immediately with box cycles.',
+          description: 'Box-breathing cycles for steady, focused breathing.',
           duration: 5,
           type: 'breathing',
           category: 'Relief',
@@ -43,7 +43,7 @@ export const useSessionStore = defineStore('sessions', () => {
         {
           id: '3',
           title: 'Rapid Wind Down',
-          description: 'Perfect for clearing cerebral exhaustion and preparing for deep rest.',
+          description: 'A slow cycle suited to winding down before rest.',
           duration: 8,
           type: 'breathing',
           category: 'Decompress'
