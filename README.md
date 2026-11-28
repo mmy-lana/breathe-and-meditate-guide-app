@@ -4,7 +4,7 @@ A calming, browser-only breathing and meditation guide: guided box-breathing
 sessions that run to completion, ambient demo audio, and gentle progress
 tracking. Built with Vue 3 + Pinia + Tailwind CSS v4.
 
-**Live demo:** [https://breathe-meditate-guide.vercel.app](https://breathe-meditate-guide.vercel.app)
+**Live demo:** [https://breathe-and-meditate-guide-app.vercel.app](https://breathe-and-meditate-guide-app.vercel.app/)
 
 > **Health disclaimer:** this is a relaxation tool, not medical advice or
 > treatment. Breathing exercises are described as a practice — they are not a
@@ -18,8 +18,8 @@ tracking. Built with Vue 3 + Pinia + Tailwind CSS v4.
 - **Ambient audio player** — four demo tracks (SoundHelix, see
   `THIRD_PARTY_NOTICES.md`) with play/pause/skip, volume, and a visible
   fallback when the audio host is unreachable.
-- **Progress page** — session statistics populate as you complete sessions;
-  placeholders are labeled and are not measurements.
+- **Analytics page** — streak and total-practice-minutes cards that are
+  explicitly labeled as placeholders; nothing is recorded or uploaded.
 
 ## Getting Started
 
@@ -31,8 +31,8 @@ tracking. Built with Vue 3 + Pinia + Tailwind CSS v4.
 ### Installation
 
 ```bash
-git clone https://github.com/mmy-lana/breathe-meditate-guide.git
-cd breathe-meditate-guide
+git clone https://github.com/mmy-lana/breathe-and-meditate-guide-app.git
+cd breathe-and-meditate-guide-app
 npm install
 ```
 
@@ -62,8 +62,8 @@ npm test
   player shows a visible error if the host is blocked or offline.
 - The session list on the dashboard is served from an **in-app simulated data
   layer** (`src/stores/sessionStore.ts`) — there is no backend.
-- Progress statistics are placeholders until you complete sessions locally;
-  nothing is measured or uploaded.
+- The analytics cards are placeholders and are not measurements; nothing is
+  recorded beyond the current browser session.
 - All processing happens in the browser; no analytics, no accounts.
 
 ## License
